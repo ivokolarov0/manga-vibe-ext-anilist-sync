@@ -1,0 +1,16 @@
+/* AniList sync: Settings → AniList */
+.anilist-page {
+  & .al-note {
+    margin-top: 12px;
+  }
+
+  & .al-url {
+    display: block;
+    margin: 6px 0 14px;
+    padding: 8px 10px;
+    overflow-wrap: anywhere;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    user-select: all;
+  }
+}
