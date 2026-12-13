@@ -1,0 +1,41 @@
+<!-- Settings → AniList (#/settings/anilist, each account's own): anilistPage in anilist.js -->
+<section x-show="section === 'anilist'" x-data="anilistPage" class="anilist-page" aria-labelledby="anilist-title">
+  <h2 id="anilist-title" x-text="t('AniList')"></h2>
+  <p class="muted" x-text="t('Your reading status and the chapters you read go to your AniList list every few minutes. Sync all also brings what you changed on AniList here, for series matched on AniList.')"></p>
+  <template x-if="st">
+    <div>
+      <p class="muted al-note" x-show="!st.client_id"
+         x-text="$store.app.admin
+           ? t('Set up first: create an AniList API client with this redirect URL, then paste its Client ID in Settings → Plugins → AniList sync.')
+           : t('Not set up yet: an admin needs to add an AniList Client ID in Settings → Plugins → AniList sync.')"></p>
+      <code class="al-url" x-show="!st.client_id && $store.app.admin" x-text="st.redirect"></code>
+
+      <div class="al-rows">
+        <div x-field class="setting-row">
+          <span class="label">
+            <span x-text="st.connected ? t('Connected as {name}', { name: st.name || '?' })
+              : st.expired ? t('The AniList login ran out: connect again') : t('Not connected')"></span>
+            <small x-show="st.connected" x-text="t('The login lasts until {date}', { date: expires })"></small>
+          </span>
+          <button type="button" class="btn primary" x-show="!st.connected" :disabled="!st.client_id" @click="connect()"
+                  x-text="t('Connect AniList')"></button>
+          <button type="button" class="btn" x-show="st.connected" @click="disconnect()" x-text="t('Disconnect…')"></button>
+        </div>
+        <div x-field class="setting-row" x-show="st.connected">
+          <span class="label"><span x-text="t('Sync all')"></span>
+            <small x-text="st.running ? t('Syncing…') : (lastSync || t('Not synced yet'))"></small></span>
+          <button type="button" class="btn" :disabled="busy || st.running" @click="syncNow()" x-text="t('Sync now')"></button>
+        </div>
+        <div x-field class="setting-row" x-show="st.connected">
+          <span class="label"><span x-text="t('When they differ')"></span>
+            <small x-text="t('On Sync all, for a series whose status or progress isn\'t the same on both')"></small></span>
+          <div class="segmented" x-choice :aria-label="t('When they differ')">
+            <button type="button" :class="{ on: st.wins === 'newest' }" @click="setWins('newest')" x-text="t('Newest change')"></button>
+            <button type="button" :class="{ on: st.wins === 'anilist' }" @click="setWins('anilist')" x-text="t('AniList')"></button>
+            <button type="button" :class="{ on: st.wins === 'mangavibe' }" @click="setWins('mangavibe')" x-text="t('MangaVibe')"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</section>

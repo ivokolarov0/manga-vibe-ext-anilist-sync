@@ -1,0 +1,116 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AniList sync\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "AniList"
+msgstr "AniList"
+
+msgid "AniList Client ID"
+msgstr "AniList クライアント ID"
+
+msgid "From anilist.co/settings/developer → Create new client, with the redirect URL shown above"
+msgstr "anilist.co/settings/developer →「Create new client」で、上に表示されたリダイレクト URL を使って作成"
+
+msgid "Create an AniList API client with the redirect URL {url}, then paste its Client ID below"
+msgstr "リダイレクト URL {url} で AniList の API クライアントを作成し、そのクライアント ID を下に貼り付けてください"
+
+msgid "Redirect URL: {url} · accounts connected: {n}"
+msgstr "リダイレクト URL：{url} ・ 接続済みアカウント：{n}"
+
+msgid "Connecting AniList…"
+msgstr "AniList に接続中…"
+
+msgid "AniList didn't send a login. Go back to MangaVibe and press Connect AniList again."
+msgstr "AniList からログイン情報が届きませんでした。MangaVibe に戻り、もう一度「AniList に接続」を押してください。"
+
+msgid "The AniList login couldn't be kept"
+msgstr "AniList のログインを保存できませんでした"
+
+msgid "AniList didn't accept the login"
+msgstr "AniList がログインを受け付けませんでした"
+
+msgid "Connect AniList first"
+msgstr "先に AniList に接続してください"
+
+msgid "Unknown choice"
+msgstr "不明な選択です"
+
+msgid "AniList isn't connected"
+msgstr "AniList に接続されていません"
+
+msgid "The AniList login ran out: connect again"
+msgstr "AniList のログインの期限が切れました。もう一度接続してください"
+
+msgid "Sync started"
+msgstr "同期を開始しました"
+
+msgid "Disconnect AniList?"
+msgstr "AniList との接続を解除しますか？"
+
+msgid "Nothing is sent to AniList any more. Your list there and your reading here stay as they are."
+msgstr "今後 AniList には何も送信されません。AniList のリストとここでの読書記録はそのまま残ります。"
+
+msgid "Disconnect"
+msgstr "接続を解除"
+
+msgid "Disconnect…"
+msgstr "接続を解除…"
+
+msgid "Last sync {when} failed: {error}"
+msgstr "前回の同期（{when}）に失敗しました：{error}"
+
+msgid "Last sync {when}: {pulled} changed here, {pushed} sent to AniList, {skipped} on AniList but not in the library"
+msgstr "前回の同期（{when}）：ここで {pulled} 件更新、AniList に {pushed} 件送信、AniList にあってライブラリにないもの {skipped} 件"
+
+msgid "Your reading status and the chapters you read go to your AniList list every few minutes. Sync all also brings what you changed on AniList here, for series matched on AniList."
+msgstr "読書ステータスと読んだ話数は数分ごとに AniList のリストへ送信されます。「すべて同期」では、AniList と照合済みのシリーズについて、AniList で変更した内容もここに反映します。"
+
+msgid "Set up first: create an AniList API client with this redirect URL, then paste its Client ID in Settings → Plugins → AniList sync."
+msgstr "まず設定してください：このリダイレクト URL で AniList の API クライアントを作成し、そのクライアント ID を 設定 → プラグイン → AniList sync に貼り付けます。"
+
+msgid "Not set up yet: an admin needs to add an AniList Client ID in Settings → Plugins → AniList sync."
+msgstr "まだ設定されていません：管理者が 設定 → プラグイン → AniList sync で AniList クライアント ID を追加する必要があります。"
+
+msgid "Connected as {name}"
+msgstr "{name} として接続中"
+
+msgid "Not connected"
+msgstr "未接続"
+
+msgid "The login lasts until {date}"
+msgstr "ログインの有効期限：{date}"
+
+msgid "Connect AniList"
+msgstr "AniList に接続"
+
+msgid "Sync all"
+msgstr "すべて同期"
+
+msgid "Syncing…"
+msgstr "同期中…"
+
+msgid "Not synced yet"
+msgstr "まだ同期していません"
+
+msgid "Sync now"
+msgstr "今すぐ同期"
+
+msgid "When they differ"
+msgstr "内容が異なるとき"
+
+msgid "On Sync all, for a series whose status or progress isn't the same on both"
+msgstr "「すべて同期」で、ステータスや進み具合が両方で異なるシリーズについて"
+
+msgid "Newest change"
+msgstr "新しい方の変更"
+
+msgid "MangaVibe"
+msgstr "MangaVibe"
+
+msgid "{n} not synced (AniList refused them)"
+msgstr "{n} 件は同期されませんでした（AniList が拒否）"

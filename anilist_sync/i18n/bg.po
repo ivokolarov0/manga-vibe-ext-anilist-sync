@@ -1,0 +1,116 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AniList sync\n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "AniList"
+msgstr "AniList"
+
+msgid "AniList Client ID"
+msgstr "AniList Client ID"
+
+msgid "From anilist.co/settings/developer → Create new client, with the redirect URL shown above"
+msgstr "От anilist.co/settings/developer → Create new client, с адреса за пренасочване, показан по-горе"
+
+msgid "Create an AniList API client with the redirect URL {url}, then paste its Client ID below"
+msgstr "Създайте AniList API клиент с адрес за пренасочване {url}, после поставете неговия Client ID по-долу"
+
+msgid "Redirect URL: {url} · accounts connected: {n}"
+msgstr "Адрес за пренасочване: {url} · свързани профили: {n}"
+
+msgid "Connecting AniList…"
+msgstr "AniList се свързва…"
+
+msgid "AniList didn't send a login. Go back to MangaVibe and press Connect AniList again."
+msgstr "AniList не изпрати вход. Върнете се в MangaVibe и натиснете „Свържи AniList“ отново."
+
+msgid "The AniList login couldn't be kept"
+msgstr "Входът в AniList не можа да се запази"
+
+msgid "AniList didn't accept the login"
+msgstr "AniList не прие входа"
+
+msgid "Connect AniList first"
+msgstr "Първо свържете AniList"
+
+msgid "Unknown choice"
+msgstr "Непознат избор"
+
+msgid "AniList isn't connected"
+msgstr "AniList не е свързан"
+
+msgid "The AniList login ran out: connect again"
+msgstr "Входът в AniList изтече: свържете отново"
+
+msgid "Sync started"
+msgstr "Синхронизирането започна"
+
+msgid "Disconnect AniList?"
+msgstr "Да се прекъсне ли връзката с AniList?"
+
+msgid "Nothing is sent to AniList any more. Your list there and your reading here stay as they are."
+msgstr "Нищо повече не се изпраща към AniList. Списъкът ви там и прочетеното тук остават, както са."
+
+msgid "Disconnect"
+msgstr "Прекъсни"
+
+msgid "Disconnect…"
+msgstr "Прекъсни…"
+
+msgid "Last sync {when} failed: {error}"
+msgstr "Последното синхронизиране {when} не успя: {error}"
+
+msgid "Last sync {when}: {pulled} changed here, {pushed} sent to AniList, {skipped} on AniList but not in the library"
+msgstr "Последно синхронизиране {when}: {pulled} променени тук, {pushed} изпратени към AniList, {skipped} в AniList, но не и в библиотеката"
+
+msgid "Your reading status and the chapters you read go to your AniList list every few minutes. Sync all also brings what you changed on AniList here, for series matched on AniList."
+msgstr "Статусът на четене и прочетените глави отиват в списъка ви в AniList на всеки няколко минути. „Синхронизирай всичко“ донася и промените ви в AniList тук, за поредиците, свързани с AniList."
+
+msgid "Set up first: create an AniList API client with this redirect URL, then paste its Client ID in Settings → Plugins → AniList sync."
+msgstr "Първо настройте: създайте AniList API клиент с този адрес за пренасочване, после поставете неговия Client ID в Настройки → Плъгини → AniList sync."
+
+msgid "Not set up yet: an admin needs to add an AniList Client ID in Settings → Plugins → AniList sync."
+msgstr "Още не е настроено: администратор трябва да добави AniList Client ID в Настройки → Плъгини → AniList sync."
+
+msgid "Connected as {name}"
+msgstr "Свързан като {name}"
+
+msgid "Not connected"
+msgstr "Не е свързан"
+
+msgid "The login lasts until {date}"
+msgstr "Входът важи до {date}"
+
+msgid "Connect AniList"
+msgstr "Свържи AniList"
+
+msgid "Sync all"
+msgstr "Синхронизирай всичко"
+
+msgid "Syncing…"
+msgstr "Синхронизира се…"
+
+msgid "Not synced yet"
+msgstr "Още не е синхронизирано"
+
+msgid "Sync now"
+msgstr "Синхронизирай сега"
+
+msgid "When they differ"
+msgstr "При разлика"
+
+msgid "On Sync all, for a series whose status or progress isn't the same on both"
+msgstr "При синхронизиране, за поредица, чийто статус или напредък не е еднакъв на двете места"
+
+msgid "Newest change"
+msgstr "Най-новата промяна"
+
+msgid "MangaVibe"
+msgstr "MangaVibe"
+
+msgid "{n} not synced (AniList refused them)"
+msgstr "{n} не са синхронизирани (AniList ги отказа)"

@@ -1,0 +1,116 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AniList sync\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "AniList"
+msgstr "AniList"
+
+msgid "AniList Client ID"
+msgstr "AniList-Client-ID"
+
+msgid "From anilist.co/settings/developer → Create new client, with the redirect URL shown above"
+msgstr "Von anilist.co/settings/developer → Create new client, mit der oben angezeigten Weiterleitungsadresse"
+
+msgid "Create an AniList API client with the redirect URL {url}, then paste its Client ID below"
+msgstr "Legen Sie einen AniList-API-Client mit der Weiterleitungsadresse {url} an und fügen Sie dann seine Client-ID unten ein"
+
+msgid "Redirect URL: {url} · accounts connected: {n}"
+msgstr "Weiterleitungsadresse: {url} · verbundene Konten: {n}"
+
+msgid "Connecting AniList…"
+msgstr "AniList wird verbunden…"
+
+msgid "AniList didn't send a login. Go back to MangaVibe and press Connect AniList again."
+msgstr "AniList hat keine Anmeldung gesendet. Gehen Sie zurück zu MangaVibe und drücken Sie erneut „AniList verbinden“."
+
+msgid "The AniList login couldn't be kept"
+msgstr "Die AniList-Anmeldung konnte nicht gespeichert werden"
+
+msgid "AniList didn't accept the login"
+msgstr "AniList hat die Anmeldung nicht angenommen"
+
+msgid "Connect AniList first"
+msgstr "Verbinden Sie zuerst AniList"
+
+msgid "Unknown choice"
+msgstr "Unbekannte Auswahl"
+
+msgid "AniList isn't connected"
+msgstr "AniList ist nicht verbunden"
+
+msgid "The AniList login ran out: connect again"
+msgstr "Die AniList-Anmeldung ist abgelaufen: Verbinden Sie neu"
+
+msgid "Sync started"
+msgstr "Abgleich gestartet"
+
+msgid "Disconnect AniList?"
+msgstr "AniList trennen?"
+
+msgid "Nothing is sent to AniList any more. Your list there and your reading here stay as they are."
+msgstr "Es wird nichts mehr an AniList gesendet. Ihre Liste dort und Ihr Lesestand hier bleiben, wie sie sind."
+
+msgid "Disconnect"
+msgstr "Trennen"
+
+msgid "Disconnect…"
+msgstr "Trennen…"
+
+msgid "Last sync {when} failed: {error}"
+msgstr "Letzter Abgleich {when} fehlgeschlagen: {error}"
+
+msgid "Last sync {when}: {pulled} changed here, {pushed} sent to AniList, {skipped} on AniList but not in the library"
+msgstr "Letzter Abgleich {when}: {pulled} hier geändert, {pushed} an AniList gesendet, {skipped} auf AniList, aber nicht in der Bibliothek"
+
+msgid "Your reading status and the chapters you read go to your AniList list every few minutes. Sync all also brings what you changed on AniList here, for series matched on AniList."
+msgstr "Ihr Lesestatus und die gelesenen Kapitel gehen alle paar Minuten an Ihre AniList-Liste. „Alles abgleichen“ holt auch, was Sie auf AniList geändert haben, für Serien, die AniList zugeordnet sind."
+
+msgid "Set up first: create an AniList API client with this redirect URL, then paste its Client ID in Settings → Plugins → AniList sync."
+msgstr "Zuerst einrichten: Legen Sie einen AniList-API-Client mit dieser Weiterleitungsadresse an und fügen Sie seine Client-ID in Einstellungen → Plugins → AniList sync ein."
+
+msgid "Not set up yet: an admin needs to add an AniList Client ID in Settings → Plugins → AniList sync."
+msgstr "Noch nicht eingerichtet: Ein Admin muss in Einstellungen → Plugins → AniList sync eine AniList-Client-ID eintragen."
+
+msgid "Connected as {name}"
+msgstr "Verbunden als {name}"
+
+msgid "Not connected"
+msgstr "Nicht verbunden"
+
+msgid "The login lasts until {date}"
+msgstr "Die Anmeldung gilt bis {date}"
+
+msgid "Connect AniList"
+msgstr "AniList verbinden"
+
+msgid "Sync all"
+msgstr "Alles abgleichen"
+
+msgid "Syncing…"
+msgstr "Wird abgeglichen…"
+
+msgid "Not synced yet"
+msgstr "Noch nicht abgeglichen"
+
+msgid "Sync now"
+msgstr "Jetzt abgleichen"
+
+msgid "When they differ"
+msgstr "Bei Unterschieden"
+
+msgid "On Sync all, for a series whose status or progress isn't the same on both"
+msgstr "Beim Abgleich, für eine Serie, deren Status oder Fortschritt auf beiden Seiten nicht gleich ist"
+
+msgid "Newest change"
+msgstr "Neueste Änderung"
+
+msgid "MangaVibe"
+msgstr "MangaVibe"
+
+msgid "{n} not synced (AniList refused them)"
+msgstr "{n} nicht abgeglichen (von AniList abgelehnt)"
