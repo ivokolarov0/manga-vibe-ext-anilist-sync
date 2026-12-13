@@ -20,8 +20,15 @@ MangaVibe.onStart(() => {
       // while a sync runs, look again in a moment
       if (this.st.running && this.section === "anilist") this.timer = setTimeout(() => this.load(), 3000);
     },
-    connect() {
-      if (this.st?.login_url) location.href = this.st.login_url;
+    // Connect: the server opens a login for this account; this tab keeps its nonce for the way back
+    async connect() {
+      try {
+        const r = await MV.api(`${API}/login`, { method: "POST" });
+        try { sessionStorage.setItem("anilist-login", r.nonce); } catch {}
+        location.href = r.url;
+      } catch (e) {
+        MV.toast(e.message, 5000, "error");
+      }
     },
     async syncNow() {
       this.busy = true;
@@ -61,8 +68,9 @@ MangaVibe.onStart(() => {
       const when = new Date(r.at * 1000).toLocaleString(document.documentElement.lang || undefined,
         { dateStyle: "medium", timeStyle: "short" });
       if (r.error) return MV.t("Last sync {when} failed: {error}", { when, error: MV.t(r.error) });
-      return MV.t("Last sync {when}: {pulled} changed here, {pushed} sent to AniList, {skipped} on AniList but not in the library",
+      const text = MV.t("Last sync {when}: {pulled} changed here, {pushed} sent to AniList, {skipped} on AniList but not in the library",
         { when, pulled: MV.fmtNum(r.pulled), pushed: MV.fmtNum(r.pushed), skipped: MV.fmtNum(r.skipped) });
+      return r.failed ? `${text} · ${MV.t("{n} not synced (AniList refused them)", { n: MV.fmtNum(r.failed) })}` : text;
     },
   }));
 

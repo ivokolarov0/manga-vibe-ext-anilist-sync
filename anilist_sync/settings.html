@@ -13,7 +13,8 @@
       <div class="al-rows">
         <div x-field class="setting-row">
           <span class="label">
-            <span x-text="st.connected ? t('Connected as {name}', { name: st.name || '?' }) : t('Not connected')"></span>
+            <span x-text="st.connected ? t('Connected as {name}', { name: st.name || '?' })
+              : st.expired ? t('The AniList login ran out: connect again') : t('Not connected')"></span>
             <small x-show="st.connected" x-text="t('The login lasts until {date}', { date: expires })"></small>
           </span>
           <button type="button" class="btn primary" x-show="!st.connected" :disabled="!st.client_id" @click="connect()"

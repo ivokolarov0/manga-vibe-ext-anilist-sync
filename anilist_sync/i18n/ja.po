@@ -111,3 +111,6 @@ msgstr "新しい方の変更"
 
 msgid "MangaVibe"
 msgstr "MangaVibe"
+
+msgid "{n} not synced (AniList refused them)"
+msgstr "{n} 件は同期されませんでした（AniList が拒否）"

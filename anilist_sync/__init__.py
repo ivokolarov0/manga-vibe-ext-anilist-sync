@@ -45,7 +45,7 @@ def push_pass(ctx) -> int:
             ctx.db.commit()
             continue
         try:
-            count += sync.push_changes(ctx.db, uid)
+            count += sync.push_changes(ctx.db, uid, ctx.log)
         except Exception as e:  # noqa: BLE001 - AniList down: the rest is sent next time
             ctx.db.rollback()
             ctx.log.info("AniList: not sent for account %s (%s)", uid, e)
