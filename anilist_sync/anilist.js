@@ -76,6 +76,8 @@ MangaVibe.onStart(() => {
 
   MV.on(ID, "start", () => {
     const nav = Alpine.store("app").settingsNav, reader = nav.findIndex(([k]) => k === "reader");
-    MV.settingsPage(ID, "anilist", MV.t("AniList"), "refresh", reader < 0 ? Infinity : reader + 1, { personal: true });
+    // Settings → My reading (Plugin API 64: a page's category; an older MangaVibe ignores it, Plugins there)
+    MV.settingsPage(ID, "anilist", MV.t("AniList"), "refresh", reader < 0 ? Infinity : reader + 1,
+      { personal: true, category: "reading" });
   });
 });
