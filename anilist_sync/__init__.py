@@ -71,7 +71,7 @@ def _loop(ctx):
 class AniListSync(Plugin):
     id = api.PLUGIN_ID
     name = "AniList sync"
-    version = "1.0.0"  # a release tagged v<version> is offered as an update (see README)
+    version = "1.0.1"  # a release tagged v<version> is offered as an update (see README)
     repo = "ivokolarov0/manga-vibe-ext-anilist-sync"
     category = "library"
     url = "https://anilist.co"
