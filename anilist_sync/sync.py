@@ -10,7 +10,7 @@
   MangaVibe.
 """
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 
 from sqlalchemy import Column, DateTime, Float, Integer, MetaData, String, Table, delete, select
 
@@ -147,7 +147,7 @@ def local(db, user_id, series) -> dict:
         Book.series_id == series.id, Progress.user_id == user_id).order_by(Progress.updated_at.desc()).first()
     at = 0.0
     if last and last[0]:
-        at = (last[0] if last[0].tzinfo else last[0].replace(tzinfo=timezone.utc)).timestamp()
+        at = (last[0] if last[0].tzinfo else last[0].replace(tzinfo=UTC)).timestamp()
     status_at = note_local(db, user_id, series.id, status)
     wanted = TO_ANILIST.get(status)
     # finished every book here, but the story goes on: still Reading there (the MAL plugin does the same)
@@ -280,7 +280,7 @@ def push_changes(db, user_id, log=None) -> int:
         token, row = client_token(db, user_id)
     except NotConnected:
         return 0
-    known, since = _known(db, user_id), row.connected_at.replace(tzinfo=timezone.utc).timestamp()
+    known, since = _known(db, user_id), row.connected_at.replace(tzinfo=UTC).timestamp()
     todo = []
     for sid, media in anilist_ids(db).items():
         series = db.get(Series, sid)
@@ -312,7 +312,7 @@ def connect(db, user_id, token, expires_in) -> dict:
     db.execute(accounts.insert().values(
         user_id=user_id, token=token, expires_at=time.time() + max(60, int(expires_in or 31536000)),
         anilist_id=who["id"], name=who.get("name"), wins="newest",
-        connected_at=datetime.now(timezone.utc).replace(tzinfo=None)))
+        connected_at=datetime.now(UTC).replace(tzinfo=None)))
     db.execute(delete(sent).where(sent.c.user_id == user_id))
     return who
 
