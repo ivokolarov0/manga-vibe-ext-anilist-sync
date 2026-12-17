@@ -57,7 +57,7 @@ def hana(client):
         db.query(Progress).filter(Progress.book_id.in_(db.query(Book.id).filter(Book.series_id == sid))).delete(
             synchronize_session=False
         )
-        db.get(Series, sid).reading_status = None
+        db.get_one(Series, sid).reading_status = None
         sync.disconnect(db, 1)
         db.commit()
 
@@ -137,7 +137,7 @@ def test_connect_then_sync_all_pulls_from_anilist(client, hana, monkeypatch):
     with SessionLocal() as db:
         read = {b for (b,) in db.query(Progress.book_id).filter(Progress.completed.is_(True), Progress.user_id == 1)}
         assert books[1] in read and books[3] in read and books[52] not in read
-        assert db.get(Series, hana).reading_status == "reading"
+        assert db.get_one(Series, hana).reading_status == "reading"
     assert fake.saved == []  # nothing to send: AniList had it
     assert _pass() == 0  # and the regular pass has nothing new either
 
@@ -202,8 +202,10 @@ def test_one_refused_series_doesnt_stop_the_others(client, hana, monkeypatch):
     client.put(f"/api/books/{_books(hana)[1]}/progress", json={"page": 0, "completed": True})
     with SessionLocal() as db:  # a second series, matched and read too
         other = db.query(Series).filter(Series.folder_name != "Hana to Akuma", Series.missing_since.is_(None)).first()
+        assert other is not None
         db.merge(SeriesExternalId(series_id=other.id, site="anilist", value="5151"))
         book = db.query(Book).filter(Book.series_id == other.id).first()
+        assert book is not None
         db.commit()
         other_id, book_id = other.id, book.id
     try:
@@ -227,7 +229,7 @@ def test_mangavibe_wins_sends_instead(client, hana, monkeypatch):
     _connect(client)
     _wait_sync(client)  # newest wins: AniList's change is newer, so Planning comes here
     with SessionLocal() as db:
-        assert db.get(Series, hana).reading_status == "plan_to_read"
+        assert db.get_one(Series, hana).reading_status == "plan_to_read"
     assert client.put(f"{API}/wins", json={"wins": "mangavibe"}).json()["wins"] == "mangavibe"
     assert client.put(f"{API}/wins", json={"wins": "both"}).status_code == 400
     client.patch(f"/api/series/{hana}", json={"reading_status": "reading"})
@@ -248,7 +250,7 @@ def test_a_status_set_here_counts_as_the_newest_change(client, hana, monkeypatch
     client.post(f"{API}/sync")
     _wait_sync(client)
     with SessionLocal() as db:
-        assert db.get(Series, hana).reading_status == "dropped"
+        assert db.get_one(Series, hana).reading_status == "dropped"
     assert fake.entries[MEDIA]["status"] == "DROPPED"
 
 
