@@ -12,6 +12,7 @@
 - PUT  wins      {wins: newest | anilist | mangavibe}
 - POST disconnect
 """
+
 import json
 import secrets
 import threading
@@ -33,9 +34,9 @@ from . import sync
 PLUGIN_ID = "anilist-sync"
 LOGIN_FOR = 600  # seconds a Connect stays open for its token
 router = APIRouter()
-running: set = set()     # accounts whose Sync all runs now
+running: set = set()  # accounts whose Sync all runs now
 _lock = threading.Lock()  # guards `running` and `logins`
-logins: dict = {}        # account -> (nonce, until): a Connect waiting for AniList's token
+logins: dict = {}  # account -> (nonce, until): a Connect waiting for AniList's token
 
 
 def redirect_url(request: Request) -> str:
@@ -50,11 +51,15 @@ def state(request: Request, ctx: Context = Depends(plugin_ctx)):
     row = sync.account(ctx.db, users.current_id())
     expired = row is not None and row.expires_at < time.time()
     return {
-        "connected": row is not None and not expired, "expired": expired, "name": row.name if row else None,
-        "expires_at": row.expires_at if row else None, "wins": row.wins if row else "newest",
+        "connected": row is not None and not expired,
+        "expired": expired,
+        "name": row.name if row else None,
+        "expires_at": row.expires_at if row else None,
+        "wins": row.wins if row else "newest",
         "last_sync": json.loads(row.last_sync) if row and row.last_sync else None,
         "running": users.current_id() in running,
-        "client_id": bool((ctx.setting("client_id") or "").strip()), "redirect": redirect_url(request),
+        "client_id": bool((ctx.setting("client_id") or "").strip()),
+        "redirect": redirect_url(request),
     }
 
 
@@ -62,7 +67,9 @@ def state(request: Request, ctx: Context = Depends(plugin_ctx)):
 def login(ctx: Context = Depends(plugin_ctx)):
     client_id = (ctx.setting("client_id") or "").strip()
     if not client_id:
-        raise HTTPException(400, N_("Not set up yet: an admin needs to add an AniList Client ID in Settings → Plugins → AniList sync."))
+        raise HTTPException(
+            400, N_("Not set up yet: an admin needs to add an AniList Client ID in Settings → Plugins → AniList sync.")
+        )
     nonce = secrets.token_urlsafe(24)
     with _lock:
         logins[users.current_id()] = (nonce, time.time() + LOGIN_FOR)
@@ -92,11 +99,15 @@ CALLBACK = """<!doctype html><meta charset=utf-8><meta name=viewport content="wi
 
 @router.get("/callback", response_class=HTMLResponse)
 def callback():
-    return HTMLResponse(CALLBACK % {
-        "wait": t("Connecting AniList…"), "post": f"/api/plugins/{PLUGIN_ID}/api/token",
-        "none": json.dumps(t("AniList didn't send a login. Go back to MangaVibe and press Connect AniList again.")),
-        "failed": json.dumps(t("The AniList login couldn't be kept")),
-    })
+    return HTMLResponse(
+        CALLBACK
+        % {
+            "wait": t("Connecting AniList…"),
+            "post": f"/api/plugins/{PLUGIN_ID}/api/token",
+            "none": json.dumps(t("AniList didn't send a login. Go back to MangaVibe and press Connect AniList again.")),
+            "failed": json.dumps(t("The AniList login couldn't be kept")),
+        }
+    )
 
 
 class Token(BaseModel):
@@ -117,8 +128,9 @@ def _sync_job(ctx, user_id):
             ctx.db.rollback()
             ctx.log.warning("AniList sync failed for account %s: %s", user_id, e)
             result = {"at": time.time(), "error": str(e)[:200]}
-        ctx.db.execute(update(sync.accounts).where(sync.accounts.c.user_id == user_id)
-                       .values(last_sync=json.dumps(result)))
+        ctx.db.execute(
+            update(sync.accounts).where(sync.accounts.c.user_id == user_id).values(last_sync=json.dumps(result))
+        )
         ctx.db.commit()
     finally:
         with _lock:
@@ -138,11 +150,18 @@ def token(body: Token, ctx: Context = Depends(plugin_ctx)):
     uid = users.current_id()
     with _lock:
         nonce, until = logins.get(uid, (None, 0))
-        ok = bool(body.nonce) and nonce is not None and until >= time.time() and secrets.compare_digest(body.nonce, nonce)
+        ok = (
+            bool(body.nonce)
+            and nonce is not None
+            and until >= time.time()
+            and secrets.compare_digest(body.nonce, nonce)
+        )
         if ok:
             logins.pop(uid, None)
     if not ok:  # not from a Connect pressed in this account (and tab) in the last minutes
-        raise HTTPException(400, N_("AniList didn't send a login. Go back to MangaVibe and press Connect AniList again."))
+        raise HTTPException(
+            400, N_("AniList didn't send a login. Go back to MangaVibe and press Connect AniList again.")
+        )
     try:
         who = sync.connect(ctx.db, uid, body.access_token.strip(), body.expires_in)
     except Exception as e:  # noqa: BLE001 - AniList said no (a wrong or old token) or is down
