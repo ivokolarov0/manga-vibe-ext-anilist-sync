@@ -24,7 +24,7 @@ from app.plugins.sdk import N_
 if API_VERSION < 62:
     raise RuntimeError("AniList sync needs a newer MangaVibe (Plugin API 62): update MangaVibe first.")
 
-from . import api, sync  # noqa: E402
+from . import api, sync
 
 HERE = Path(__file__).parent
 PUSH_EVERY = 300  # seconds between the passes that send what changed
@@ -62,7 +62,7 @@ def _loop(ctx):
                 n = push_pass(ctx)
                 if n:
                     ctx.log.info("AniList: sent %d series", n)
-            except Exception:  # noqa: BLE001 - e.g. the database is busy: next time
+            except Exception:  # e.g. the database is busy: next time
                 ctx.db.rollback()
                 ctx.log.exception("AniList: a pass failed")
             until = time.monotonic() + PUSH_EVERY
@@ -99,7 +99,7 @@ class AniListSync(Plugin):
     html = {"settings": _read("settings.html")}
 
     def status(self, ctx):
-        from app.plugins.sdk import t  # noqa: PLC0415
+        from app.plugins.sdk import t
 
         redirect = f"{manager.base_url}/api/plugins/{self.id}/api/callback"
         if not (ctx.setting("client_id") or "").strip():
