@@ -1,5 +1,6 @@
 """AniList sync installed in a running MangaVibe: connecting, Sync all both ways, the regular pass that sends
 what changed, and each account's own login. AniList itself is replaced by fakes."""
+
 import sys
 import time
 
@@ -33,6 +34,7 @@ class FakeAniList:
                 raise sync.http.ProviderError("AniList: no such media")
             self.saved.append((media, status, progress, volumes))
             self.entries[media] = {"status": status, "progress": progress, "volumes": volumes, "at": time.time()}
+
         monkeypatch.setattr(sync, "save_entry", save)
 
 
@@ -44,7 +46,8 @@ def hana(client):
         sid = s.id
         db.merge(SeriesExternalId(series_id=sid, site="anilist", value=str(MEDIA)))
         db.query(Progress).filter(Progress.book_id.in_(db.query(Book.id).filter(Book.series_id == sid))).delete(
-            synchronize_session=False)
+            synchronize_session=False
+        )
         s.reading_status = None
         db.commit()
     yield sid
@@ -52,7 +55,8 @@ def hana(client):
     with SessionLocal() as db:
         db.query(SeriesExternalId).filter_by(series_id=sid, site="anilist").delete()
         db.query(Progress).filter(Progress.book_id.in_(db.query(Book.id).filter(Book.series_id == sid))).delete(
-            synchronize_session=False)
+            synchronize_session=False
+        )
         db.get(Series, sid).reading_status = None
         sync.disconnect(db, 1)
         db.commit()
@@ -76,8 +80,11 @@ def _wait_sync(client):
 
 def _books(sid):
     with SessionLocal() as db:
-        return {b.eff_chapter: b.id for b in db.query(Book).filter(Book.series_id == sid, Book.hidden.is_(False))
-                if b.eff_chapter is not None}
+        return {
+            b.eff_chapter: b.id
+            for b in db.query(Book).filter(Book.series_id == sid, Book.hidden.is_(False))
+            if b.eff_chapter is not None
+        }
 
 
 def _pass():
@@ -113,8 +120,14 @@ def test_connect_then_sync_all_pulls_from_anilist(client, hana, monkeypatch):
     """After Allow, the token is kept and a first Sync all runs: AniList's Reading at chapter 3 comes here
     (chapters 1 and 3 read, Reading), chapter 52 isn't touched."""
     _, _, sync = modules()
-    fake = FakeAniList(sync, monkeypatch, {MEDIA: {"status": "CURRENT", "progress": 3, "volumes": 0, "at": time.time()},
-                                           999: {"status": "PLANNING", "progress": 0, "volumes": 0, "at": 1}})
+    fake = FakeAniList(
+        sync,
+        monkeypatch,
+        {
+            MEDIA: {"status": "CURRENT", "progress": 3, "volumes": 0, "at": time.time()},
+            999: {"status": "PLANNING", "progress": 0, "volumes": 0, "at": 1},
+        },
+    )
     r = _connect(client)
     assert r.status_code == 200 and r.json()["name"] == "Reader"
     st = _wait_sync(client)
@@ -207,7 +220,9 @@ def test_one_refused_series_doesnt_stop_the_others(client, hana, monkeypatch):
 
 def test_mangavibe_wins_sends_instead(client, hana, monkeypatch):
     _, _, sync = modules()
-    fake = FakeAniList(sync, monkeypatch, {MEDIA: {"status": "PLANNING", "progress": 0, "volumes": 0, "at": time.time() + 99}})
+    fake = FakeAniList(
+        sync, monkeypatch, {MEDIA: {"status": "PLANNING", "progress": 0, "volumes": 0, "at": time.time() + 99}}
+    )
     client.put(f"/api/books/{_books(hana)[1]}/progress", json={"page": 0, "completed": True})
     _connect(client)
     _wait_sync(client)  # newest wins: AniList's change is newer, so Planning comes here
@@ -243,6 +258,7 @@ def test_every_text_is_translated():
     from pathlib import Path
 
     from app.i18n import parse_po
+
     folder = Path(__file__).resolve().parent.parent / "anilist_sync"
     found = set()
     for path in [*folder.glob("*.py"), *folder.glob("*.js"), *folder.glob("*.html")]:
@@ -263,6 +279,7 @@ def test_a_wrong_token_and_disconnect(client, hana, monkeypatch):
 
     def refuse(token):
         raise sync.http.ProviderError("graphql.anilist.co answered 401", 401)
+
     monkeypatch.setattr(sync, "viewer", refuse)
     r = _connect(client, "bad")
     assert r.status_code == 400 and client.get(f"{API}/state").json()["connected"] is False

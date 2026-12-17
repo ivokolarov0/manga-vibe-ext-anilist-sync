@@ -10,6 +10,7 @@ It uses the app's own test setup (tests/conftest.py: a temporary data folder and
 library). The plugin (anilist_sync/) is copied into that data folder's plugins/ folder before the app
 starts, so the app imports it exactly as an owner installs it.
 """
+
 import os
 import shutil
 import sys

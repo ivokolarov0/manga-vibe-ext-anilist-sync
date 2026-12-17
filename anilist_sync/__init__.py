@@ -12,6 +12,7 @@ plugins/anilist_sync/ (see the README). Needs Plugin API 62 (MangaVibe with rais
   a difference goes the account's way (the newest change, always AniList, or always MangaVibe).
 - sync.py: AniList, an account's reading here, and the two ways; api.py: the plugin's API and the login page.
 """
+
 import time
 from pathlib import Path
 
@@ -26,8 +27,8 @@ if API_VERSION < 62:
 from . import api, sync  # noqa: E402
 
 HERE = Path(__file__).parent
-PUSH_EVERY = 300   # seconds between the passes that send what changed
-START_DELAY = 60   # seconds after the start before the first pass
+PUSH_EVERY = 300  # seconds between the passes that send what changed
+START_DELAY = 60  # seconds after the start before the first pass
 
 
 def _read(name):
@@ -75,15 +76,22 @@ class AniListSync(Plugin):
     repo = "ivokolarov0/manga-vibe-ext-anilist-sync"
     category = "library"
     url = "https://anilist.co"
-    description = ("Sends your reading status and chapter progress to your AniList list, and pulls them back "
-                   "with Sync all. Each account connects its own AniList.")
-    permissions = ["Connects to anilist.co and graphql.anilist.co",
-                   "Keeps each account's AniList login (saved in MangaVibe's database)",
-                   "Changes your AniList manga list: status and progress",
-                   "Changes your reading status and marks books read in MangaVibe (Sync all)"]
+    description = (
+        "Sends your reading status and chapter progress to your AniList list, and pulls them back "
+        "with Sync all. Each account connects its own AniList."
+    )
+    permissions = [
+        "Connects to anilist.co and graphql.anilist.co",
+        "Keeps each account's AniList login (saved in MangaVibe's database)",
+        "Changes your AniList manga list: status and progress",
+        "Changes your reading status and marks books read in MangaVibe (Sync all)",
+    ]
     settings_fields = [
-        SettingDef("client_id", N_("AniList Client ID"),
-                   help=N_("From anilist.co/settings/developer → Create new client, with the redirect URL shown above")),
+        SettingDef(
+            "client_id",
+            N_("AniList Client ID"),
+            help=N_("From anilist.co/settings/developer → Create new client, with the redirect URL shown above"),
+        ),
     ]
     router = api.router
     js = _read("anilist.js")
@@ -92,10 +100,12 @@ class AniListSync(Plugin):
 
     def status(self, ctx):
         from app.plugins.sdk import t  # noqa: PLC0415
+
         redirect = f"{manager.base_url}/api/plugins/{self.id}/api/callback"
         if not (ctx.setting("client_id") or "").strip():
-            return t("Create an AniList API client with the redirect URL {url}, then paste its Client ID below",
-                     url=redirect)
+            return t(
+                "Create an AniList API client with the redirect URL {url}, then paste its Client ID below", url=redirect
+            )
         n = ctx.db.execute(select(sync.accounts.c.user_id)).all()
         return t("Redirect URL: {url} · accounts connected: {n}", url=redirect, n=len(n))
 
