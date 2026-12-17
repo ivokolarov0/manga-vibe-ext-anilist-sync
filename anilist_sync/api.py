@@ -31,12 +31,17 @@ from app.plugins.web import plugin_ctx
 
 from . import sync
 
+try:  # Plugin API 69: a route's return annotation is a type, not a response model FastAPI checks answers against
+    from app.plugins.sdk import Route
+except ImportError:  # an older MangaVibe: FastAPI's own routes, which take `-> dict` as a response model
+    from fastapi.routing import APIRoute as Route
+
 PLUGIN_ID = "anilist-sync"
 LOGIN_FOR = 600  # seconds a Connect stays open for its token
-router = APIRouter()
-running: set = set()  # accounts whose Sync all runs now
+router = APIRouter(route_class=Route)
+running: set[int] = set()  # accounts whose Sync all runs now
 _lock = threading.Lock()  # guards `running` and `logins`
-logins: dict = {}  # account -> (nonce, until): a Connect waiting for AniList's token
+logins: dict[int, tuple[str, float]] = {}  # account -> (nonce, until): a Connect waiting for AniList's token
 
 
 def redirect_url(request: Request) -> str:
@@ -47,7 +52,7 @@ def redirect_url(request: Request) -> str:
 
 
 @router.get("/state")
-def state(request: Request, ctx: Context = Depends(plugin_ctx)):
+def state(request: Request, ctx: Context = Depends(plugin_ctx)) -> dict:
     row = sync.account(ctx.db, users.current_id())
     expired = row is not None and row.expires_at < time.time()
     return {
@@ -64,7 +69,7 @@ def state(request: Request, ctx: Context = Depends(plugin_ctx)):
 
 
 @router.post("/login")
-def login(ctx: Context = Depends(plugin_ctx)):
+def login(ctx: Context = Depends(plugin_ctx)) -> dict:
     client_id = (ctx.setting("client_id") or "").strip()
     if not client_id:
         raise HTTPException(
@@ -98,7 +103,7 @@ CALLBACK = """<!doctype html><meta charset=utf-8><meta name=viewport content="wi
 
 
 @router.get("/callback", response_class=HTMLResponse)
-def callback():
+def callback() -> HTMLResponse:
     return HTMLResponse(
         CALLBACK
         % {
@@ -116,7 +121,7 @@ class Token(BaseModel):
     nonce: str = ""
 
 
-def _sync_job(ctx, user_id):
+def _sync_job(ctx: Context, user_id: int) -> None:
     """Sync all in a thread; its result is kept as JSON ({at, pulled, pushed, skipped, failed} or {at, error})
     and worded by the page in the reader's language. Saved before the page hears it's done."""
     try:
@@ -137,7 +142,7 @@ def _sync_job(ctx, user_id):
             running.discard(user_id)
 
 
-def _start_sync(ctx, user_id):
+def _start_sync(ctx: Context, user_id: int) -> None:
     with _lock:
         if user_id in running:
             return
@@ -146,7 +151,7 @@ def _start_sync(ctx, user_id):
 
 
 @router.post("/token")
-def token(body: Token, ctx: Context = Depends(plugin_ctx)):
+def token(body: Token, ctx: Context = Depends(plugin_ctx)) -> dict:
     uid = users.current_id()
     with _lock:
         nonce, until = logins.get(uid, (None, 0))
@@ -173,7 +178,7 @@ def token(body: Token, ctx: Context = Depends(plugin_ctx)):
 
 
 @router.post("/sync")
-def run_sync(ctx: Context = Depends(plugin_ctx)):
+def run_sync(ctx: Context = Depends(plugin_ctx)) -> dict:
     uid = users.current_id()
     if sync.account(ctx.db, uid) is None:
         raise HTTPException(400, N_("Connect AniList first"))
@@ -186,7 +191,7 @@ class Wins(BaseModel):
 
 
 @router.put("/wins")
-def set_wins(body: Wins, ctx: Context = Depends(plugin_ctx)):
+def set_wins(body: Wins, ctx: Context = Depends(plugin_ctx)) -> dict:
     if body.wins not in sync.WINS:
         raise HTTPException(400, N_("Unknown choice"))
     ctx.db.execute(update(sync.accounts).where(sync.accounts.c.user_id == users.current_id()).values(wins=body.wins))
@@ -195,7 +200,7 @@ def set_wins(body: Wins, ctx: Context = Depends(plugin_ctx)):
 
 
 @router.post("/disconnect")
-def disconnect(ctx: Context = Depends(plugin_ctx)):
+def disconnect(ctx: Context = Depends(plugin_ctx)) -> dict:
     sync.disconnect(ctx.db, users.current_id())
     ctx.db.commit()
     return {"ok": True}

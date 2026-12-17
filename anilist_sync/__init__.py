@@ -18,7 +18,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.plugins import API_VERSION, Plugin, SettingDef, manager
+from app.plugins import API_VERSION, Context, Plugin, SettingDef, manager
 from app.plugins.sdk import N_
 
 if API_VERSION < 62:
@@ -31,11 +31,11 @@ PUSH_EVERY = 300  # seconds between the passes that send what changed
 START_DELAY = 60  # seconds after the start before the first pass
 
 
-def _read(name):
+def _read(name: str) -> str:
     return (HERE / name).read_text(encoding="utf-8")
 
 
-def push_pass(ctx) -> int:
+def push_pass(ctx: Context) -> int:
     """Send what changed for every connected account; an account that's gone (removed) is forgotten."""
     count = 0
     for (uid,) in ctx.db.execute(select(sync.accounts.c.user_id)).all():
@@ -53,7 +53,7 @@ def push_pass(ctx) -> int:
     return count
 
 
-def _loop(ctx):
+def _loop(ctx: Context) -> None:
     ctx.http.run_in_background()  # the owner's own searches go first
     until = time.monotonic() + START_DELAY
     while not ctx.should_stop():
@@ -98,7 +98,7 @@ class AniListSync(Plugin):
     css = _read("anilist.css")
     html = {"settings": _read("settings.html")}
 
-    def status(self, ctx):
+    def status(self, ctx: Context, /) -> str:
         from app.plugins.sdk import t
 
         redirect = f"{manager.base_url}/api/plugins/{self.id}/api/callback"
@@ -109,6 +109,6 @@ class AniListSync(Plugin):
         n = ctx.db.execute(select(sync.accounts.c.user_id)).all()
         return t("Redirect URL: {url} · accounts connected: {n}", url=redirect, n=len(n))
 
-    def on_start(self, ctx):
+    def on_start(self, ctx: Context, /) -> None:
         sync.ensure_tables(ctx.db)
         ctx.run_in_thread(_loop)
