@@ -10,10 +10,13 @@
   MangaVibe.
 """
 
+import logging
 import time
 from datetime import datetime, UTC
+from typing import Any
 
-from sqlalchemy import Column, DateTime, Float, Integer, MetaData, String, Table, delete, select
+from sqlalchemy import Column, DateTime, Float, Integer, MetaData, Row, String, Table, delete, select
+from sqlalchemy.orm import Session
 
 from app import users
 from app.plugins.sdk import Book, Progress, Series, SeriesExternalId, http, raise_progress, status_of
@@ -75,18 +78,18 @@ class NotConnected(Exception):
     pass
 
 
-def ensure_tables(db):
+def ensure_tables(db: Session) -> None:
     metadata.create_all(db.get_bind(), checkfirst=True)
 
 
-def account(db, user_id):
+def account(db: Session, user_id: int) -> Row[Any] | None:
     return db.execute(select(accounts).where(accounts.c.user_id == user_id)).first()
 
 
 # ---------------------------------------------------------------- AniList
 
 
-def gql(token, query, variables=None):
+def gql(token: str, query: str, variables: dict | None = None) -> dict:
     r = http.post_json(
         API,
         {"query": query, "variables": variables or {}},
@@ -98,11 +101,11 @@ def gql(token, query, variables=None):
     return r.get("data") or {}
 
 
-def viewer(token) -> dict:
+def viewer(token: str) -> dict:
     return gql(token, "query { Viewer { id name } }")["Viewer"]
 
 
-def remote_list(token, anilist_user) -> dict:
+def remote_list(token: str, anilist_user: int) -> dict:
     """{media id: {status, progress, volumes, at}} of the account's AniList manga list."""
     data = gql(
         token,
@@ -122,7 +125,7 @@ def remote_list(token, anilist_user) -> dict:
     return out
 
 
-def save_entry(token, media_id, status, progress, volumes):
+def save_entry(token: str, media_id: int, status: str | None, progress: int, volumes: int) -> None:
     gql(
         token,
         """mutation ($m: Int, $s: MediaListStatus, $p: Int, $v: Int) {
@@ -131,7 +134,7 @@ def save_entry(token, media_id, status, progress, volumes):
     )
 
 
-def client_token(db, user_id) -> tuple:
+def client_token(db: Session, user_id: int) -> tuple[str, Row[Any]]:
     """(token, account row) of a connected account whose login hasn't run out, else NotConnected."""
     row = account(db, user_id)
     if row is None:
@@ -144,7 +147,7 @@ def client_token(db, user_id) -> tuple:
 # ---------------------------------------------------------------- what an account's reading is here
 
 
-def anilist_ids(db) -> dict:
+def anilist_ids(db: Session) -> dict[int, int]:
     """{series id: AniList media id} of the series here that are matched on AniList."""
     out = {}
     for sid, value in (
@@ -159,7 +162,7 @@ def anilist_ids(db) -> dict:
     return out
 
 
-def _read_books(db, user_id, series_id):
+def _read_books(db: Session, user_id: int, series_id: int) -> list[Book]:
     return (
         db.query(Book)
         .join(Progress, Progress.book_id == Book.id)
@@ -173,7 +176,7 @@ def _read_books(db, user_id, series_id):
     )
 
 
-def local(db, user_id, series) -> dict:
+def local(db: Session, user_id: int, series: Series) -> dict:
     """{status, progress, volumes, at, status_at} of the account's reading of a series here, in AniList's
     terms: status None (unread: nothing to send); progress the furthest whole chapter read, volumes the
     furthest whole volume read; at the last change here (reading in it, or its status: unix); status_at
@@ -215,11 +218,11 @@ def local(db, user_id, series) -> dict:
     }
 
 
-def _sent(db, user_id, series_id):
+def _sent(db: Session, user_id: int, series_id: int) -> Row[Any] | None:
     return db.execute(select(sent).where(sent.c.user_id == user_id, sent.c.series_id == series_id)).first()
 
 
-def _remember(db, user_id, series_id, status, progress, volumes):
+def _remember(db: Session, user_id: int, series_id: int, status: str | None, progress: int, volumes: int) -> None:
     db.execute(delete(sent).where(sent.c.user_id == user_id, sent.c.series_id == series_id))
     db.execute(
         sent.insert().values(
@@ -228,7 +231,7 @@ def _remember(db, user_id, series_id, status, progress, volumes):
     )
 
 
-def note_local(db, user_id, series_id, status) -> float:
+def note_local(db: Session, user_id: int, series_id: int, status: str) -> float:
     """When the status here last changed (unix; 0 when it's the first time it's seen): a status set by hand
     leaves no time of its own, so the plugin notes when it sees a new one."""
     row = db.execute(
@@ -248,7 +251,16 @@ def note_local(db, user_id, series_id, status) -> float:
     return row.changed_at
 
 
-def _push(db, token, user_id, series_id, media_id, here, there, was=None):
+def _push(
+    db: Session,
+    token: str,
+    user_id: int,
+    series_id: int,
+    media_id: int,
+    here: dict,
+    there: dict | None,
+    was: Row[Any] | None = None,
+) -> bool:
     """Send the reading here. `there` is AniList's entry as it is now (None: not on the list), `was` what was
     last sent or seen. Progress never goes back; AniList's Completed and Rereading stay while you read here;
     a status changed on AniList since it was last seen stays unless the status here changed after that.
@@ -269,10 +281,10 @@ def _push(db, token, user_id, series_id, media_id, here, there, was=None):
     return True
 
 
-def _pull(db, user_id, series, there) -> bool:
+def _pull(db: Session, user_id: int, series: Series, there: dict) -> bool:
     """Take AniList's status and progress here (progress only forward). True when something changed."""
     changed = False
-    status = FROM_ANILIST.get(there.get("status"))
+    status = FROM_ANILIST.get(there.get("status") or "")
     with users.acting_as(users.User(user_id)):
         if status and status_of(db, series) != status:
             series.reading_status = status
@@ -303,11 +315,11 @@ def _pull(db, user_id, series, there) -> bool:
 # ---------------------------------------------------------------- the two ways
 
 
-def _known(db, user_id) -> dict:
+def _known(db: Session, user_id: int) -> dict[int, Row[Any]]:
     return {r.series_id: r for r in db.execute(select(sent).where(sent.c.user_id == user_id)).all()}
 
 
-def sync_all(db, user_id, log=None) -> dict:
+def sync_all(db: Session, user_id: int, log: logging.Logger | None = None) -> dict:
     """Bring the account's AniList list and its reading here in line. Committed as it goes; a series AniList
     refuses is left out (counted in `failed`), the rest go on. {pulled, pushed, skipped, failed}: series
     changed here, sent there, AniList entries with no series here, and the ones that failed."""
@@ -319,6 +331,8 @@ def sync_all(db, user_id, log=None) -> dict:
     for sid, media in ids.items():
         try:
             series = db.get(Series, sid)
+            if series is None:
+                continue  # deleted since anilist_ids()
             there = there_all.get(media)
             here = local(db, user_id, series)
             if there is None:
@@ -342,7 +356,7 @@ def sync_all(db, user_id, log=None) -> dict:
     return {"pulled": pulled, "pushed": pushed, "skipped": skipped, "failed": failed}
 
 
-def push_changes(db, user_id, log=None) -> int:
+def push_changes(db: Session, user_id: int, log: logging.Logger | None = None) -> int:
     """Send what changed here since it was last sent or seen (the regular pass), compared with AniList as it
     is now (its list is asked once, only when something changed). How many were sent."""
     try:
@@ -353,6 +367,8 @@ def push_changes(db, user_id, log=None) -> int:
     todo = []
     for sid, media in anilist_ids(db).items():
         series = db.get(Series, sid)
+        if series is None:
+            continue  # deleted since anilist_ids()
         here = local(db, user_id, series)
         was = known.get(sid)
         if not here["status"] or here["at"] <= (was.at if was is not None else since):
@@ -374,7 +390,7 @@ def push_changes(db, user_id, log=None) -> int:
     return count
 
 
-def connect(db, user_id, token, expires_in) -> dict:
+def connect(db: Session, user_id: int, token: str, expires_in: int) -> dict:
     """Keep a new login (after AniList sent the browser back with its token): who it is on AniList."""
     who = viewer(token)
     db.execute(delete(accounts).where(accounts.c.user_id == user_id))
@@ -393,7 +409,7 @@ def connect(db, user_id, token, expires_in) -> dict:
     return who
 
 
-def disconnect(db, user_id):
+def disconnect(db: Session, user_id: int) -> None:
     db.execute(delete(accounts).where(accounts.c.user_id == user_id))
     db.execute(delete(sent).where(sent.c.user_id == user_id))
     db.execute(delete(seen_here).where(seen_here.c.user_id == user_id))
