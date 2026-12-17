@@ -164,7 +164,7 @@ def token(body: Token, ctx: Context = Depends(plugin_ctx)):
         )
     try:
         who = sync.connect(ctx.db, uid, body.access_token.strip(), body.expires_in)
-    except Exception as e:  # noqa: BLE001 - AniList said no (a wrong or old token) or is down
+    except Exception as e:  # AniList said no (a wrong or old token) or is down
         ctx.db.rollback()
         raise HTTPException(400, N_("AniList didn't accept the login")) from e
     ctx.db.commit()
