@@ -114,3 +114,9 @@ msgstr "MangaVibe"
 
 msgid "{n} not synced (AniList refused them)"
 msgstr "{n} 件は同期されませんでした（AniList が拒否）"
+
+msgid "Adds AniList to Settings → My reading, for each account"
+msgstr "設定 → わたしの読書 に AniList を追加します（アカウントごと）"
+
+msgid "Connect your AniList: your reading status and chapters go there every few minutes"
+msgstr "AniList に接続すると、読書の状態と読んだ章が数分ごとに送られます"

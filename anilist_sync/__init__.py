@@ -24,6 +24,11 @@ from app.plugins.sdk import N_
 if API_VERSION < 62:
     raise RuntimeError("AniList sync needs a newer MangaVibe (Plugin API 62): update MangaVibe first.")
 
+try:
+    from app.plugins import Screenshot
+except ImportError:  # MangaVibe before Plugin API 84: everything works, its page just shows no pictures
+    Screenshot = None
+
 from . import api, sync
 
 HERE = Path(__file__).parent
@@ -72,7 +77,7 @@ def _loop(ctx: Context) -> None:
 class AniListSync(Plugin):
     id = api.PLUGIN_ID
     name = "AniList sync"
-    version = "1.0.1"  # a release tagged v<version> is offered as an update (see README)
+    version = "1.0.2"  # a release tagged v<version> is offered as an update (see README)
     repo = "ivokolarov0/manga-vibe-ext-anilist-sync"
     category = "library"
     url = "https://anilist.co"
@@ -97,6 +102,24 @@ class AniListSync(Plugin):
     js = _read("anilist.js")
     css = _read("anilist.css")
     html = {"settings": _read("settings.html")}
+    # what it adds, outlined, on its page (Plugin API 84); taken with MangaVibe's demo/plugin_shots.py from
+    # screenshots.json, which also gives plugins.json's entry
+    screenshots = (
+        [
+            Screenshot(
+                "shots/settings.png",
+                N_("Adds AniList to Settings → My reading, for each account"),
+                [{"x": 21.88, "y": 86.3, "w": 74.69, "h": 6.97}],
+            ),
+            Screenshot(
+                "shots/connect.png",
+                N_("Connect your AniList: your reading status and chapters go there every few minutes"),
+                [{"x": 21.8, "y": 27.75, "w": 74.84, "h": 9.25}],
+            ),
+        ]
+        if Screenshot
+        else []
+    )
 
     def status(self, ctx: Context, /) -> str:
         from app.plugins.sdk import t

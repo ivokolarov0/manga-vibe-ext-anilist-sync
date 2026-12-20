@@ -1,0 +1,14 @@
+{
+  "plugin": "anilist-sync",
+  "theme": "dark",
+  "settings": {"client_id": "12345"},
+  "shots": [
+    {"image": "anilist_sync/shots/settings.png",
+     "caption": "Adds AniList to Settings → My reading, for each account",
+     "page": "#/settings"},
+    {"image": "anilist_sync/shots/connect.png",
+     "caption": "Connect your AniList: your reading status and chapters go there every few minutes",
+     "page": "#/settings/anilist",
+     "highlight": [".anilist-page .al-rows"]}
+  ]
+}
